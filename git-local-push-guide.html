@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ローカルPCからGitHubへ一括更新する手順</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #fffef8;
+  --ink: #2c241b;
+  --muted: #6b5d4d;
+  --accent: #8b3a3a;
+  --accent-weak: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  --line: color-mix(in oklab, var(--ink) 10%, transparent);
+  --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1.2vw, 2.2rem);
+  --step-3: clamp(2rem, 1.5rem + 2.5vw, 3.2rem);
+  --space: clamp(1.2rem, 1rem + 1vw, 2rem);
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 10px 30px -10px rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--bg);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+header {
+  background: linear-gradient(135deg, #2c241b 0%, #4a3f35 100%);
+  color: #fff;
+  padding: calc(var(--space) * 3) var(--space) calc(var(--space) * 2.5);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+header > * { position: relative; z-index: 1; }
+
+header h1 {
+  font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6em;
+}
+
+header p {
+  font-size: var(--step-0);
+  opacity: 0.85;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: calc(var(--space) * 2) var(--space);
+}
+
+section {
+  margin-bottom: calc(var(--space) * 2.5);
+}
+
+.step {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.5);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  margin-bottom: calc(var(--space) * 1.2);
+  position: relative;
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step-number {
+  font-family: "Noto Serif JP", serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 3rem;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.step-title {
+  font-family: "Noto Serif JP", serif;
+  font-size: var(--step-2);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  padding-top: 0.2em;
+}
+
+.step-content {
+  padding-left: calc(3rem + 1rem);
+}
+
+@media (max-width: 600px) {
+  .step-content { padding-left: 0; }
+  .step-header { flex-direction: column; gap: 0.5rem; }
+}
+
+.step-content h4 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  margin: 1.5em 0 0.6em;
+  color: var(--ink);
+}
+
+.step-content p {
+  margin-bottom: 0.9em;
+}
+
+.step-content ul, .step-content ol {
+  margin-bottom: 1em;
+  padding-left: 1.5em;
+}
+
+.step-content li {
+  margin-bottom: 0.5em;
+}
+
+.note {
+  background: var(--accent-weak);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1em 1.2em;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+
+.note-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3em;
+}
+
+.tip {
+  background: #f0f7f4;
+  border-left: 4px solid #3a8b6c;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1em 1.2em;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+
+.tip-title {
+  font-weight: 700;
+  color: #3a8b6c;
+  margin-bottom: 0.3em;
+}
+
+.code-block {
+  background: #2c241b;
+  color: #f0ece6;
+  padding: 1.2em;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 1em 0;
+  font-size: 0.9em;
+  line-height: 1.6;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.code-block .comment {
+  color: #a89984;
+}
+
+.code-block .prompt {
+  color: #7cafc2;
+}
+
+.inline-code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.88em;
+  background: #f0ece6;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  color: #4a3f35;
+}
+
+.toc {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.2);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.toc h2 {
+  font-family: "Noto Serif JP", serif;
+  font-size: var(--step-2);
+  margin-bottom: 0.8em;
+}
+
+.toc ol {
+  padding-left: 1.3em;
+}
+
+.toc li {
+  margin-bottom: 0.4em;
+}
+
+.section-divider {
+  text-align: center;
+  margin: calc(var(--space) * 2) 0;
+  position: relative;
+}
+
+.section-divider::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--line);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+}
+
+.section-divider span {
+  background: var(--bg);
+  padding: 0 1em;
+  position: relative;
+  color: var(--muted);
+  font-size: 0.9em;
+  letter-spacing: 0.1em;
+}
+
+.command-box {
+  background: #f5f2ed;
+  border: 1px solid #ddd8d0;
+  border-radius: var(--radius);
+  padding: 1em 1.2em;
+  margin: 1em 0;
+}
+
+.command-box .label {
+  font-size: 0.8em;
+  color: var(--muted);
+  margin-bottom: 0.5em;
+  letter-spacing: 0.05em;
+}
+
+.command-box pre {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.95em;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+footer {
+  text-align: center;
+  padding: calc(var(--space) * 2) var(--space);
+  color: var(--muted);
+  font-size: 0.9em;
+  border-top: 1px solid var(--line);
+  margin-top: calc(var(--space) * 2);
+}
+
+@media print {
+  body { background: #fff; }
+  header { background: #2c241b !important; -webkit-print-color-adjust: exact; }
+  .step { break-inside: avoid; }
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ローカルPCからGitHubへ<br>一括更新する手順</h1>
+  <p>ターミナル（黒い画面）を使って、パソコンのファイルをまとめてGitHubに送る方法を、初心者向けに解説します。<br>小説サイトの更新作業がぐっと効率化します。</p>
+</header>
+
+<main>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#step1">Gitをパソコンにインストールする</a></li>
+    <li><a href="#step2">リポジトリをパソコンに「複製」する</a></li>
+    <li><a href="#step3">ファイルを編集・追加する</a></li>
+    <li><a href="#step4">変更をまとめてGitHubに送る（add / commit / push）</a></li>
+    <li><a href="#step5">毎日の更新で使うコマンド一覧</a></li>
+    <li><a href="#step6">よくあるエラーと対法</a></li>
+  </ol>
+</nav>
+
+<section class="step" id="step1">
+  <div class="step-header">
+    <div class="step-number">01</div>
+    <h3 class="step-title">Gitをパソコンにインストールする</h3>
+  </div>
+  <div class="step-content">
+    <p>Gitとは、ファイルの変更履歴を管理するツールです。パソコンに入れることで、コマンド一つでGitHubにファイルを送れるようになります。</p>
+
+    <h4>Windowsの場合</h4>
+    <ol>
+      <li><a href="https://git-scm.com/download/win" target="_blank">https://git-scm.com/download/win</a> を開きます。</li>
+      <li>ダウンロードが始まったら、開いてインストールします。</li>
+      <li>途中の設定画面は、特に変更せず「Next」を連打して進めて問題ありません。</li>
+      <li>インストール後、スタートメニューから「Git Bash」を探して開きます。</li>
+    </ol>
+
+    <h4>Macの場合</h4>
+    <ol>
+      <li>「Finder」→「アプリケーション」→「ユーティリティ」→「ターミナル」を開きます。</li>
+      <li>以下のコマンドを入力してEnterを押します。</li>
+    </ol>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git --version</pre>
+    </div>
+
+    <p>もし「command not found」と出た場合は、<a href="https://git-scm.com/download/mac" target="_blank">https://git-scm.com/download/mac</a> からインストーラーをダウンロードしてインストールしてください。</p>
+
+    <div class="tip">
+      <div class="tip-title">ポイント</div>
+      インストール後、一度パソコンを再起動しておくと、後手順がスムーズに進みます。
+    </div>
+  </div>
+</section>
+
+<section class="step" id="step2">
+  <div class="step-header">
+    <div class="step-number">02</div>
+    <h3 class="step-title">リポジトリをパソコンに「複製」する</h3>
+  </div>
+  <div class="step-content">
+    <p>GitHub上のリポジトリ（ファイルの保管場所）を、パソコンに丸ごとコピーします。これを「クローン」と呼びます。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>GitHubで、小説サイト用のリポジトリページを開きます。</li>
+      <li>緑色の「<> Code」ボタンをクリックします。</li>
+      <li>「HTTPS」のタブを選び、そこに表示されているURLをコピーします。<br>（例: <code>https://github.com/ユーザー名/リポジトリ名.git</code>）</li>
+      <li>パソコンで「Git Bash」（Windows）または「ターミナル」（Mac）を開きます。</li>
+      <li>ファイルを置きたい場所へ移動します。例えば、デスクトップに置きたい場合:</li>
+    </ol>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>cd Desktop</pre>
+    </div>
+
+    <ol start="6">
+      <li>以下のコマンドを入力して、リポジトリをパソコンに複製します。</li>
+    </ol>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git clone https://github.com/ユーザー名/リポジトリ名.git</pre>
+    </div>
+
+    <ol start="7">
+      <li>ユーザー名とパスワード（アクセストークン）を聞かれたら、GitHubの情報を入力します。</li>
+    </ol>
+
+    <p>完了すると、デスクトップにリポジトリ名のフォルダができています。</p>
+
+    <div class="note">
+      <div class="note-title">注意</div>
+      2021年以降、GitHubではパスワードの代わりに「Personal Access Token（PAT）」が必要です。設定方法はStep 6の「認証が通らない場合」を参照してください。
+    </div>
+  </div>
+</section>
+
+<section class="step" id="step3">
+  <div class="step-header">
+    <div class="step-number">03</div>
+    <h3 class="step-title">ファイルを編集・追加する</h3>
+  </div>
+  <div class="step-content">
+    <p>クローンしたフォルダは、普通のフォルダと同じように使えます。テキストエディタやエクスプローラーで自由にファイルを追加・編集してください。</p>
+
+    <h4>例：新しい章を追加する</h4>
+    <ol>
+      <li>クローンしたフォルダを開きます。</li>
+      <li>新しいファイル <code>chapter2.html</code> を作り、小説を書きます。</li>
+      <li><code>index.html</code> を開いて、新しい章へのリンクを追加します。</li>
+      <li>ファイルを保存します。</li>
+    </ol>
+
+    <div class="tip">
+      <div class="tip-title">ポイント</div>
+      複数のファイルを一度に編集しても問題ありません。次のステップで、変更したファイルをまとめてGitHubに送ります。
+    </div>
+  </div>
+</section>
+
+<section class="step" id="step4">
+  <div class="step-header">
+    <div class="step-number">04</div>
+    <h3 class="step-title">変更をまとめてGitHubに送る（add / commit / push）</h3>
+  </div>
+  <div class="step-content">
+    <p>ここがメインの作業です。3つのコマンドを順番に実行するだけで、変更内容がGitHubに反映されます。</p>
+
+    <h4>① リポジトリのフォルダに移動する</h4>
+    <p>ターミナル（またはGit Bash）を開き、クローンしたフォルダの中へ移動します。</p>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>cd my-novel-site</pre>
+    </div>
+
+    <p><code>my-novel-site</code> の部分は、実際のリポジトリ名に置き換えてください。</p>
+
+    <h4>② 変更したファイルを「ステージ」に載せる（add）</h4>
+    <p>「このファイルを送ります」と宣言する作業です。</p>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git add .</pre>
+    </div>
+
+    <p><code>.</code>（ドット）は「すべての変更ファイル」という意味です。一つずつ指定したい場合は、ファイル名を書きます。例: <code>git add chapter2.html</code></p>
+
+    <h4>③ 変更内容に「メモ」をつける（commit）</h4>
+    <p>「何を変更したか」を記録します。後から履歴を見たときに、何をしたのかわかるようにします。</p>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git commit -m "第二章を追加"</pre>
+    </div>
+
+    <p><code>-m</code> の後の <code>" "</code> の中がメモ（コミットメッセージ）です。変更内容がわかるように書きましょう。</p>
+
+    <h4>④ GitHubに送信する（push）</h4>
+    <p>最後に記録した変更をGitHubのサーバーに送ります。</p>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git push origin main</pre>
+    </div>
+
+    <p>完了すると、GitHub上のファイルが更新されます。GitHub Pagesのサイトも、1〜3分後に自動で更新されます。</p>
+
+    <div class="tip">
+      <div class="tip-title">ポイント</div>
+      最初の1回だけ認証が必要です。2回目以降は、同じ3コマンド（add / commit / push）を繰り返すだけで更新できます。
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><span>毎日の更新で使うまとめ</span></div>
+
+<section class="step" id="step5">
+  <div class="step-header">
+    <div class="step-number">★</div>
+    <h3 class="step-title">毎日の更新で使うマンド一覧</h3>
+  </div>
+  <div class="step-content">
+    <p>一度セットアップが終われば、毎回この3行を繰り返すだけです。</p>
+
+    <div class="command-box">
+      <div class="label">ターミナル（毎回同じ）</div>
+      <pre>git add .
+git commit -m "ここに変更内容を書く"
+git push origin main</pre>
+    </div>
+
+    <h4>作の流れ（毎日のルーチン）</h4>
+    <ol>
+      <li>パソコンで小説ファイルを書く・編集する</li>
+      <li>ターミナルを開き、リポジトリのフォルダに移動する（<code>cd フォルダ名</code>）</li>
+      <li>上の3行を順番にコピー＆ペーストして実行する</li>
+      <li>1〜3分待って、サイトを確認する</li>
+    </ol>
+
+    <div class="tip">
+      <div class="tip-title">イント</div>
+      コマンドはコピー＆ペーストで十分です。暗記する必要はありません。メモ帳に3行を保存しておくと便利です。
+    </div>
+  </div>
+</section>
+
+<section class="step" id="step6">
+  <div class="step-header">
+    <div class="step-number">※</div>
+    <h3 class="step-title">よくあるエラーと対処法</h3>
+  </div>
+  <div class="step-content">
+    <h4>「fatal: not a git repository」と出る</h4>
+    <ul>
+      <li>リポジトリのフォルダ内にいるか確認してください。<code>cd</code> コマンドでフォルダに移動し直します。</li>
+    </ul>
+
+    <h4>「Permission denied」や認証エラーが出る</h4>
+    <p>GitHubのパスワードではなく、「Personal Access Token（PAT）」が必要です。</p>
+    <ol>
+      <li>GitHubのサイで、右上のアイコン →「Settings」を選択します。</li>
+            <li>左側の「Developer settings」をクリックします。</li>
+            <li>「Personal access tokens」→「Tokens (classic)」をクリックします。</li>
+      <li>「Generate new token」→「Generate new token(classic)」をクリックします。</li>
+      <li>「Note」に名前（例: <code>My Laptop</code>）を入力します。</li>
+      <li>「Expiration」を「No expiration」にします。</li>
+      <li>「repo」にチェックを入れます。</li>
+      <li>一番下の「Generate token」をクリックします。</li>
+      <li>表示された英数字の文字列（トークン）をコピーして、安全な場所に保存します。</li>
+      <li>ターミナルでパスワードを聞かれたとき、このトークンを貼り付けて入力します。</li>
+    </ol>
+
+    <h4>「rejected」や「non-fast-forward」と出る</h4>
+    <ul>
+      <li>GitHub上のファイルが、パソコンのファイルより新しい状態にっています。まず以下のコマンドで最新状態を取り込んでから、もう一度 push してください。</li>
+    </ul>
+
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git pull origin main</pre>
+    </div>
+
+    <h4>変更を送る前に、今どんな状態か確認したい</h4>
+    <div class="command-box">
+      <div class="label">ターミナル</div>
+      <pre>git status</pre>
+    </div>
+    <p>これを実行すると、「変更されたファイル」「ステージに載っているファイル」などが色付きで表示されます。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>このガイドは初心者向けに作成されています。<br>最新のGitやGitHubの仕様は予なく変更れる場合があります。</p>
+</footer>
+
+</body>
+</html>

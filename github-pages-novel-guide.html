@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Pagesで小説を公開する完全ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #fffef8;
+  --ink: #2c241b;
+  --muted: #6b5d4d;
+  --accent: #8b3a3a;
+  --accent-weak: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  --line: color-mix(in oklab, var(--ink) 10%, transparent);
+  --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1.2vw, 2.2rem);
+  --step-3: clamp(2rem, 1.5rem + 2.5vw, 3.2rem);
+  --space: clamp(1.2rem, 1rem + 1vw, 2rem);
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 10px 30px -10px rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--bg);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #2c241b 0%, #4a3f35 100%);
+  color: #fff;
+  padding: calc(var(--space) * 3) var(--space) calc(var(--space) * 2.5);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+header > * { position: relative; z-index: 1; }
+
+header h1 {
+  font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6em;
+}
+
+header p {
+  font-size: var(--step-0);
+  opacity: 0.85;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* Layout */
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: calc(var(--space) * 2) var(--space);
+}
+
+section {
+  margin-bottom: calc(var(--space) * 2.5);
+}
+
+/* Step cards */
+.step {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.5);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  margin-bottom: calc(var(--space) * 1.2);
+  position: relative;
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step-number {
+  font-family: "Noto Serif JP", serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 3rem;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.step-title {
+  font-family: "Noto Serif JP", serif;
+  font-size: var(--step-2);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  padding-top: 0.2em;
+}
+
+.step-content {
+  padding-left: calc(3rem + 1rem);
+}
+
+@media (max-width: 600px) {
+  .step-content { padding-left: 0; }
+  .step-header { flex-direction: column; gap: 0.5rem; }
+}
+
+/* Typography inside steps */
+.step-content h4 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  margin: 1.5em 0 0.6em;
+  color: var(--ink);
+}
+
+.step-content p {
+  margin-bottom: 0.9em;
+}
+
+.step-content ul, .step-content ol {
+  margin-bottom: 1em;
+  padding-left: 1.5em;
+}
+
+.step-content li {
+  margin-bottom: 0.5em;
+}
+
+/* Notes & tips */
+.note {
+  background: var(--accent-weak);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1em 1.2em;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+
+.note-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3em;
+}
+
+.tip {
+  background: #f0f7f4;
+  border-left: 4px solid #3a8b6c;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1em 1.2em;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+
+.tip-title {
+  font-weight: 700;
+  color: #3a8b6c;
+  margin-bottom: 0.3em;
+}
+
+/* Code & pre */
+code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.88em;
+  background: #f0ece6;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  color: #4a3f35;
+}
+
+pre {
+  background: #2c241b;
+  color: #f0ece6;
+  padding: 1.2em;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 1em 0;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Screenshots placeholder */
+.screenshot {
+  background: #e8e4de;
+  border: 2px dashed #b5aea5;
+  border-radius: var(--radius);
+  padding: 2em 1em;
+  text-align: center;
+  color: var(--muted);
+  margin: 1em 0;
+  font-size: 0.9em;
+}
+
+/* Links */
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+/* Table of contents */
+.toc {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.2);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.toc h2 {
+  font-family: "Noto Serif JP", serif;
+  font-size: var(--step-2);
+  margin-bottom: 0.8em;
+}
+
+.toc ol {
+  padding-left: 1.3em;
+}
+
+.toc li {
+  margin-bottom: 0.4em;
+}
+
+/* Section divider */
+.section-divider {
+  text-align: center;
+  margin: calc(var(--space) * 2) 0;
+  position: relative;
+}
+
+.section-divider::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--line);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+}
+
+.section-divider span {
+  background: var(--bg);
+  padding: 0 1em;
+  position: relative;
+  color: var(--muted);
+  font-size: 0.9em;
+  letter-spacing: 0.1em;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: calc(var(--space) * 2) var(--space);
+  color: var(--muted);
+  font-size: 0.9em;
+  border-top: 1px solid var(--line);
+  margin-top: calc(var(--space) * 2);
+}
+
+/* Print */
+@media print {
+  body { background: #fff; }
+  header { background: #2c241b !important; -webkit-print-color-adjust: exact; }
+  .step { break-inside: avoid; }
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GitHub Pagesで小説を公開する<br>初心者向けガイド</h1>
+  <p>アカウント作成からサイト公開までを一つずつ解説します。<br>プログラミングの知識がなくても、無料で自分の小説サイトを作れます。</p>
+</header>
+
+<main>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#step1">GitHubアカウントを作成する</a></li>
+    <li><a href="#step2">リポジトリ（保管場所）を作る</a></li>
+    <li><a href="#step3">小説のファイルを準備する</a></li>
+    <li><a href="#step4">ファイルをGitHubにアップロードする</a></li>
+    <li><a href="#step5">GitHub Pagesでサイトを公開する</a></li>
+    <li><a href="#step6">作品を更新・追加する</a></li>
+    <li><a href="#troubleshoot">トラブルシューティング</a></li>
+  </ol>
+</nav>
+
+<!-- Step 1 -->
+<section class="step" id="step1">
+  <div class="step-header">
+    <div class="step-number">01</div>
+    <h3 class="step-title">GitHubアカウントを作成する</h3>
+  </div>
+  <div class="step-content">
+    <p>GitHubは、プログラムのコードを保存・管理できるサービスです。ここに小説のファイルを置くことで、無料でWebサイトとして公開できます。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>ブラウザで <a href="https://github.com" target="_blank">https://github.com</a> を開きます。</li>
+      <li>画面中央の「GitHubに登録」または右上の「Sign up」ボタンをクリックします。</li>
+      <li>Email:メールアドレスを入力します。</li>
+      <li>Password:パスワードを設定します（大文字・小文字・数字を混ぜると安全です）。</li>
+      <li>Username:ユーザー名を決めます（後から変できますが、URLに使われるので覚えやすい名前がおすすめです）。</li>
+      <li>人間であることを確認するパズルを解きます。</li>
+      <li>登録したメールアドレスに届いた確認コードを入力して認証を完了します。</li>
+    </ol>
+
+    <div class="note">
+      <div class="note-title">注意</div>
+      <p>無料プランで十分に小説サイトを運営できます。有料プランの登録は不要です。</p>
+      <p>商用利用はできません。</p>
+　　　 <p>参考サイト:<a href="https://qiita.com/T-Oda-BTO/items/799c33e57f912a505b1b" target="_blank">GitHub Pagesは商用利用できない？公式に問い合わせてみた。</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Step 2 -->
+<section class="step" id="step2">
+  <div class="step-header">
+    <div class="step-number">02</div>
+    <h3 class="step-title">リポジトリ（保管場所）を作る</h3>
+  </div>
+  <div class="step-content">
+    <p>リポジトリとは、ファイルを保存する「箱」のようものです。小説のファイルを入れるための箱を作ります。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>GitHubにログインした状態で、左上の「＋」マーク →「New repository」を選びます。</li>
+      <li>「Repository name」に名前を入力します。例: <code>my-novel-site</code></li>
+      <li>「Description」にはサイトの説明を書きます（任意です）例: <code>私の小説公開サイト</code></li>
+      <li>「Public」（公開）を選択します。無料でGitHub Pagesを使うには公開設定が必要です。</li>
+      <li>「Add a README file」をOnにします。</li>
+      <li>一番下の「Create repository」ボタンをクリックします。</li>
+    </ol>
+
+    <div class="tip">
+      <div class="tip-title">ポイント</div>
+      リポジトリ名は後でURLの一部になります。英数字とハイフン（-）を使うと無難です。例: <code>novel-world</code>、<code>my-stories</code>
+    </div>
+  </div>
+</section>
+
+<!-- Step 3 -->
+<section class="step" id="step3">
+  <div class="step-header">
+    <div class="step-number">03</div>
+    <h3 class="step-title">小説のファイルを準備する</h3>
+  </div>
+  <div class="step-content">
+    <p>GitHub Pagesでは、HTMLファイルを使ってWebページを作ります。</p>
+
+    <h4>最低限必要なファイル</h4>
+    <p>まずは <code>index.html</code> を作ります。これがサイトの「表紙」になります。</p>
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;title&gt;私の小説サイト&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;ようこそ&lt;/h1&gt;
+&lt;p&gt;ここに私の小説を公開しています。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <p>保存するとき、ファイル名を <code>index.html</code> とし、「ファイルの種類」が「すべてのファイル」、「エンコード」が「UTF-8」になっていることを確認してください。</p>
+
+  </div>
+</section>
+
+<!-- Step 4 -->
+<section class="step" id="step4">
+  <div class="step-header">
+    <div class="step-number">04</div>
+    <h3 class="step-title">ファイルをGitHubにアップロードする</h3>
+  </div>
+  <div class="step-content">
+    <p>作った <code>index.html</code> を、先ほど作ったリポジトリにアップロードします。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>GitHubで先ほど作ったリポジトリのページを開きます。</li>
+      <li>「&lt;&gt; Code」の左隣にある「＋」マーク →「Upload files」を選びます。</li>
+      <li>「Drag files here...」と書かれたエリアに、作った <code>index.html</code> をドラッグ＆ドロップします。</li>
+      <li>下の方にある「Commit changes」ボタンをクリックします。</li>
+    </ol>
+
+    <p>これでファイルがGitHub上に保存されました。</p>
+
+    <div class="note">
+      <div class="note-title">注意</div>
+      「Commit changes」とは「変更を保存する」という意味のGitHub用語です。特に設定を変えずにそのままボタンを押して問題ありません。
+    </div>
+  </div>
+</section>
+
+<!-- Step 5 -->
+<section class="step" id="step5">
+  <div class="step-header">
+    <div class="step-number">05</div>
+    <h3 class="step-title">GitHub Pagesでサイトを公開する</h3>
+  </div>
+  <div class="step-content">
+    <p>ここからが本番です。保存したファイルをインターネット上のWebサイトに公開します。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>左上の２段目にある「Settings」タブをクリックします（歯車のアイコン）。</li>
+      <li>左側のメニューから「Pages」をクリックします。</li>
+      <li>「Branch」という項目で、「None」になっているプルダウンを「main」に変更します。</li>
+      <li>「/(root)」のままにしておきます。</li>
+      <li>「Save」ボタンをクリックします。</li>
+      <li>1〜3分待つと、上の方に「Your site is ready to be published at https://（あなたのユーザー名）.github.io/（リポジトリ名）/」というメッセージが表示されます。</li>
+      <li>1〜3分待ってから、そのURLをブラウザで開くと、あなたのサイトが表示されます。</li>
+    </ol>
+
+    <div class="tip">
+      <div class="tip-title">ポイント</div>
+      初回のみ、反映に数分かかることがあります。すぐに表示されなくても、少し待ってから更新ボタンを押してみてください。
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><span>応用編</span></div>
+
+<!-- Step 6 -->
+<section class="step" id="step6">
+  <div class="step-header">
+    <div class="step-number">06</div>
+    <h3 class="step-title">作品を更新・追加する</h3>
+  </div>
+  <div class="step-content">
+    <p>新しい話を追加したり、誤字を直したりするときは、以下の手順でファイルを更新します。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>リポジトリのページで、更新したいファイル名をクリックします。</li>
+      <li>右上の「✎」（鉛筆マーク）をクリックします。</li>
+      <li>内容を編集します。</li>
+      <li>下にスクロールして「Commit changes...」ボタンをクリックします。</li>
+    </ol>
+
+    <p>新しいファイルを追加するときは、Step 4 と同じように「Add file」→「Upload files」からアップロードします。</p>
+
+    <p>以下の手順でファイルを削除します。</p>
+
+    <h4>手順</h4>
+    <ol>
+      <li>リポジトリのページで、更新したいファイル名をクリックします。</li>
+      <li>右上の「✎」（鉛筆マーク）をクリックします。</li>
+      <li>右上の「...」→「Delete File」をクリックします。/li>
+    </ol>
+
+    <div class="note">
+      <div class="note-title">注意</div>
+      変更後も、GitHub Pagesの反映には1〜3分かかることがあります。焦らず待ってから確認してください。
+    </div>
+  </div>
+</section>
+
+<!-- Troubleshoot -->
+<section class="step" id="troubleshoot">
+  <div class="step-header">
+    <div class="step-number">※</div>
+    <h3 class="step-title">トラブルシューティング</h3>
+  </div>
+  <div class="step-content">
+    <h4>サイトが表示されない</h4>
+    <ul>
+      <li>リポジトリが「Public」になっているか確認してください。</li>
+      <li>GitHub Pagesの設定でBranchが「main」になっているか確認してください。</li>
+      <li>ファイル名が必ず <code>index.html</code>（小文字）になっているか確認してください。</li>
+      <li>設定変更後、3〜5分待ってからアクセスしてみてください。</li>
+    </ul>
+
+    <h4>文字が文字化けする</h4>
+    <ul>
+      <li>HTMLファイルの先頭付近に <code>&lt;meta charset="UTF-8"&gt;</code> が書かれているか確認してください。</li>
+      <li>テキストエディタで保存するとき、「文字コード UTF-8」になっているか確認してください。</li>
+    </ul>
+
+    <h4>画像が表示されない</h4>
+    <ul>
+      <li>画像ファイルもGitHubにアップロードされているか確認してください。</li>
+      <li>HTML内の画像のファイル名と、実際のアップロードされたファイル名が一致しているか確認してください（大文字・小文字も区別されます）。</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>このガイドは初心者向けに作成されています。<br>最新のGitHubの仕様は予告なく変更される場合があります。</p>
+</footer>
+
+</body>
+</html>
